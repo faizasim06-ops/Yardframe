@@ -1,0 +1,39 @@
+# Prototype assumptions for one play. No league data or percentile claims.
+# Each interval maps from 0 points to 100 points with linear interpolation.
+# Descending intervals reward smaller values. Missing evidence earns no weight.
+grading:
+  minimum_confidence: 0.28
+  flag_below: 0.50
+  flag_coverage_below: 0.65
+  roles:
+    # A completed pass matters more than a quick release. Timing alone is weak.
+    QB:
+      time_to_throw_s: {weight: 0.35, zero: 4.5, full: 1.8, label: Release, unit: s}
+      completed_pass: {weight: 0.65, zero: 0, full: 1, label: Complete}
+    # Favor separation at the catch over the earlier snapshot.
+    Receiver:
+      separation_at_release_yd: {weight: 0.40, zero: 0, full: 5, label: Release gap, unit: yd}
+      separation_at_catch_yd: {weight: 0.60, zero: 0, full: 5, label: Catch gap, unit: yd}
+    # An observed finish outweighs the initial burst. Never treat expected gain as actual.
+    Carrier:
+      yards_gained_yd: {weight: 0.35, zero: -3, full: 12, label: Gain, unit: yd}
+      yards_created_yd: {weight: 0.25, zero: -4, full: 6, label: Above baseline, unit: yd}
+      yards_after_contact_yd: {weight: 0.20, zero: -1, full: 6, label: After contact, unit: yd}
+      initial_advance_yd: {weight: 0.20, zero: -1, full: 5, label: Early advance, unit: yd}
+    # Proximity is only a coverage proxy. The nearest defender may be playing zone.
+    Coverage:
+      separation_allowed_at_release_yd: {weight: 0.40, zero: 5, full: 0, label: Release gap, unit: yd}
+      separation_allowed_at_catch_yd: {weight: 0.60, zero: 5, full: 0, label: Catch gap, unit: yd}
+    # Emphasize closing on the passer over merely crossing the line.
+    Rush:
+      closest_qb_yd: {weight: 0.45, zero: 9, full: 0.5, label: QB gap, unit: yd}
+      time_past_line_s: {weight: 0.20, zero: 3, full: 0.5, label: Past line, unit: s}
+      won_within_window: {weight: 0.35, zero: 0, full: 1, label: Rush win}
+    # Require an observed matchup decision. Engagement alone has no grade.
+    Protection:
+      beaten: {weight: 1.0, zero: 1, full: 0, label: Beaten}
+    # Reward sustained closing and alignment. Possible misses carry less weight.
+    Pursuit:
+      carrier_closing_mph: {weight: 0.45, zero: -3, full: 12, label: Closing, unit: mph}
+      pursuit_alignment: {weight: 0.40, zero: -0.5, full: 1, label: Alignment}
+      possible_missed_tackle: {weight: 0.15, zero: 1, full: 0, label: Possible miss}

@@ -1,0 +1,122 @@
+# All measurements below are pixels on a 1080-pixel short edge.
+debug:
+  enabled: true
+  reference: 1080
+  margin: 36
+  font_size: 25
+  minimum_font_size: 11
+  padding_x: 17
+  padding_y: 12
+  radius: 0
+  opacity: 0.76
+  panel: "#11161a"
+  primary: "#faf7ec"
+  muted: "#c4d0dc"
+  divider: "#728596"
+  fade_frames: 7
+
+markers:
+  players: true
+  referees: true
+  track_ids: false   # One sustained example per team, plus officials
+  opacity: 0.94
+  fade_frames: 7
+  radius_fraction: 0.265  # half width relative to height of observed person
+  field_radius_yd: 0.48   # projected using the local field scale when available
+  min_radius: 20
+  max_radius: 53
+  aspect: 0.31
+  stroke: 2.8
+  outline: 1.1
+  official_color: "#d0d3d5"
+  outline_color: "#172331"
+  label_size: 21
+  show_threshold: 0.14
+
+field_overlay:
+  first_down: true  # Needs the user-supplied distance for this shot.
+  first_down_color: "#ffcf70"
+  pocket: true
+  pocket_max_yd: 5.0
+  pocket_opacity: 0.32
+  pressure_timer: true
+  pressure_color: "#ff9985"
+  separation: true
+  gap_color: "#bce5fa"
+  gap_seconds: 0.55
+  key_players: true
+  live_label_size: 20
+  live_min_confidence: 0.28
+  yard_lines: true
+  scrimmage: true
+  direction: true
+  minimap: false
+  guide_color: "#addbf5"
+  guide_opacity: 0.48
+  scrimmage_color: "#5be0fa"
+  line_opacity: 0.96
+  line_width: 2
+  map_width: 344
+  map_span_yd: 76
+  endzone_span_yd: 48
+  guide_label_size: 19
+  guide_label_position: 0.065
+  map_opacity: 0.88
+  grass: "#203e47"
+  end_zone: "#162d38"
+  map_lines: "#63848a"
+  map_dots: 5
+  map_role_radius: 12
+  map_tackler_color: "#73ebff"
+  primary_tackler: true
+  map_smooth_seconds: 0.16
+  map_outlier_yd: 0.68
+  map_duplicate_yd: 0.38
+  map_padding_yd: 3.5
+  map_min_span_yd: 34
+  fade_frames: 7
+
+play_overlay:
+  ball_marker: true
+  ball_trail: true
+  possession: true
+  timeline: true
+  accent: "#ffcf70"
+  radius: 16
+  stroke: 2.5
+  trail_seconds: 0.22
+  timeline_width: 820
+  timeline_height: 66
+  label_size: 20
+  fade_frames: 7
+
+read_overlay:
+  pre_snap: true
+  vision_cone: true
+  read_counter: true
+  read_target: true
+  panel_width: 360
+  panel_height: 162
+  label_size: 22
+  call_color: '#ffcb46'
+  crossing_opacity: 0.78
+  hold_seconds: 4.0
+  result_seconds: 1.9
+  opacity: 0.96
+  cone_opacity: 0.15
+  cone_color: "#83def4"
+  fade_frames: 7
+
+cards:
+  end_card: true
+  seconds: 3.0
+  short_seconds: 1.0
+  slide_seconds: 0.24
+  width: 478
+  header: 52
+  row_height: 58
+  max_rows: 3
+  opacity: 0.94
+  field: "#123c39"
+  offense: "#ffcb46"
+  defense: "#83def4"

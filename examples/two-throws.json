@@ -1,0 +1,149 @@
+{
+  "ball": {
+    "shots": [
+      {
+        "segment": 2,
+        "events": [
+          {
+            "kind": "snap",
+            "frame": 51,
+            "seconds": 1.7017,
+            "since_snap": 0.0,
+            "confidence": 0.85,
+            "evidence": "Set football and coordinated line movement.",
+            "inferred": false,
+            "track_id": null,
+            "other_track_id": null
+          },
+          {
+            "kind": "release",
+            "frame": 123,
+            "seconds": 4.1041,
+            "since_snap": 2.4024,
+            "confidence": 0.899,
+            "evidence": "Ball separates from the thrower into a camera-compensated arc.",
+            "inferred": true,
+            "track_id": "02-19",
+            "other_track_id": null
+          },
+          {
+            "kind": "catch",
+            "frame": 154,
+            "seconds": 5.13847,
+            "since_snap": 3.43677,
+            "confidence": 0.75,
+            "evidence": "Flight terminates within reach of a continuing teammate track. Control inferred.",
+            "inferred": true,
+            "track_id": "02-03",
+            "other_track_id": "02-19"
+          },
+          {
+            "kind": "tackle",
+            "frame": 192,
+            "seconds": 6.4064,
+            "since_snap": 4.7047,
+            "confidence": 0.63,
+            "evidence": "Sustained defensive contact followed by a horizontal carrier.",
+            "inferred": true,
+            "track_id": "02-03",
+            "other_track_id": null
+          }
+        ]
+      },
+      {
+        "segment": 3,
+        "events": [
+          {
+            "kind": "snap",
+            "frame": 376,
+            "seconds": 12.54587,
+            "since_snap": 0.0,
+            "confidence": 0.85,
+            "evidence": "Set football and coordinated line movement.",
+            "inferred": false,
+            "track_id": null,
+            "other_track_id": null
+          },
+          {
+            "kind": "release",
+            "frame": 416,
+            "seconds": 13.88053,
+            "since_snap": 1.33467,
+            "confidence": 0.878,
+            "evidence": "Ball separates from the thrower into a camera-compensated arc.",
+            "inferred": true,
+            "track_id": "03-16",
+            "other_track_id": null
+          },
+          {
+            "kind": "catch",
+            "frame": 441,
+            "seconds": 14.7147,
+            "since_snap": 2.16883,
+            "confidence": 0.75,
+            "evidence": "Flight terminates within reach of a continuing teammate track. Control inferred.",
+            "inferred": true,
+            "track_id": "03-28",
+            "other_track_id": "03-16"
+          }
+        ]
+      }
+    ]
+  },
+  "metrics": {
+    "shots": [
+      {
+        "segment": 2,
+        "summary": {
+          "time_to_throw_s": {
+            "value": 2.4024,
+            "confidence": 0.85,
+            "frame": 123,
+            "start_frame": 51,
+            "peer_id": null
+          },
+          "minimum_pocket_space_yd": {
+            "value": 3.7174,
+            "confidence": 0.3997,
+            "frame": 117,
+            "start_frame": null,
+            "peer_id": "02-08"
+          },
+          "target_separation_at_release_yd": {
+            "value": 2.5979,
+            "confidence": 0.3471,
+            "frame": 123,
+            "start_frame": null,
+            "peer_id": "02-14"
+          }
+        }
+      },
+      {
+        "segment": 3,
+        "summary": {
+          "time_to_throw_s": {
+            "value": 1.3347,
+            "confidence": 0.85,
+            "frame": 416,
+            "start_frame": 376,
+            "peer_id": null
+          },
+          "minimum_pocket_space_yd": {
+            "value": 5.5254,
+            "confidence": 0.41,
+            "frame": 387,
+            "start_frame": null,
+            "peer_id": "03-05"
+          },
+          "target_separation_at_catch_yd": {
+            "value": 6.2055,
+            "confidence": 0.6079,
+            "frame": 441,
+            "start_frame": null,
+            "peer_id": "03-26"
+          }
+        }
+      }
+    ]
+  }
+}

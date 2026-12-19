@@ -1,0 +1,356 @@
+# Ingest operates on small images, one per decoded frame, in both modes.
+analysis:
+  thumbnail_width: 320
+  max_thumbnail_height: 320
+  histogram_bins: 32
+  # Adjacent-frame total variation of the hue/saturation and luma histograms
+  # plus absolute image change. Ignore small flashes and short repeated cuts.
+  cut_histogram: 0.28
+  cut_difference: 0.115
+  # Require a local spike above the adjacent frames to reject sustained whip pans.
+  cut_motion_ratio: 1.25
+  strong_difference: 0.285
+  min_shot_seconds: 0.20
+  turf_min_hsv: [30, 42, 32]
+  turf_max_hsv: [95, 255, 248]
+  paint_turf_radius: 0.018
+  line_min_value: 150
+  line_max_saturation: 90
+  min_line_height: 0.20
+  max_line_gap: 0.045
+  parallel_tolerance_deg: 21
+  line_spacing: 0.075
+  wide_turf: 0.42
+  wide_lined_frames: 0.35
+  tight_turf: 0.24
+  # A close shot may consist mostly of a single jersey color, with little visible turf.
+  center_fraction: 0.60
+  color_min_saturation: 100
+  color_hue_bins: 18
+  tight_min_color: 0.25
+  tight_min_edges: 0.08
+  sideline_turf: 0.11
+  crowd_max_turf: 0.10
+  crowd_edges: 0.24
+  graphic_min_flat: 0.77
+  graphic_max_turf: 0.10
+  dark_luma: 24
+  graphic_max_dark: 0.70
+  edge_low: 60
+  edge_high: 135
+  flat_gradient: 6
+  corner_width: 0.36
+  corner_height: 0.20
+  repeat_difference: 0.00035
+  repeat_fraction: 0.30
+  repeat_cycles: 4
+  min_repeat_cycle_fraction: 0.15
+  # Flag a possible replay only with both a freeze and a returning lower graphic.
+  replay_hold_seconds: 0.35
+  lower_band_height: 0.20
+  persistent_edge_fraction: 0.65
+  replay_min_shared_edges: 0.04
+  replay_min_missing_fraction: 0.80
+  # Conservative caps on heuristic evidence, not calibrated probabilities.
+  graphics_min_width: 0.065
+  graphics_density: 0.058
+  strong_cap: 0.85
+  weak_cap: 0.55
+
+encode:
+  fast: {crf: 18, preset: veryfast}
+  quality: {crf: 16, preset: medium}
+
+detection:
+  fast: {weights: models/yolo26n.pt, size: 960, stride: 2}
+  quality: {weights: models/yolo26s.pt, size: 1280, stride: 1}
+  low_score: 0.12
+
+tracking:
+  # On-field person size and turf support, relative to display and box sizes.
+  work_size: 640
+  min_height: 0.045
+  max_height: 0.72
+  max_aspect: 2.25
+  min_turf: 0.13
+  sideline_width: 0.38
+  # Optical flow, fitted on background features only.
+  corners: 240
+  corner_quality: 0.009
+  corner_spacing: 7
+  ransac_pixels: 2.4
+  min_inliers: 8
+  min_support: 0.42
+  max_scale_change: 0.16
+  max_pan: 0.32
+  # High-score matching first, weak evidence can only extend an existing ID.
+  high_score: 0.32
+  birth_score: 0.40
+  confirmation: 4
+  max_lost_seconds: 0.40
+  max_fill_seconds: 0.17
+  max_match_cost: 0.82
+  max_weak_cost: 0.66
+  max_center_shift: 0.69
+  appearance_weight: 0.23
+  position_weight: 0.38
+  velocity_gain: 0.42
+  overlap_limit: 0.67
+  smooth_seconds: 0.23
+  # Color features use OpenCV 8-bit Lab. Refs need recurring stripe evidence.
+  min_cluster_distance: 43
+  team_margin: 0.17
+  stripe_threshold: 0.24
+  stripe_fraction: 0.58
+  max_pants_lightness: 110
+  max_official_chroma: 10
+  max_pants_chroma: 6
+  max_official_aspect: 0.62
+  color_weights: [0.68, 2.8, 3.0, 0.12, 2.45, 2.05, 0.36, 1.4, 1.5]
+  team_conflict_cost: 0.56
+  # Check the first and last observations before keeping an ID through contact.
+  identity_window: 8
+  identity_margin: 0.5
+  signature_scale: [95, 24, 27, 140, 28, 31, 140, 24, 26]
+  memory_samples: 24
+  max_appearance_cost: 0.98
+  min_recovery_overlap: 0.09
+  age_penalty: 0.10
+  min_paint_area: 0.04
+  min_boundary_thickness: 0.009
+  outside_turf: 0.38
+  min_turf_difference: 0.10
+  support_pad: 0.44
+
+field:
+  # Measurement thresholds in pixels on a 960-pixel analysis image.
+  work_size: 960
+  sample_interval: 10
+  paint_min: 135
+  paint_max_saturation: 73
+  paint_contrast: 24
+  hough_votes: 70
+  min_stripe: 102
+  max_stripe_gap: 21
+  max_slope: 1.48
+  row_tolerance: 2.2
+  min_row_marks: 5
+  min_marks: 13
+  min_span: 7
+  min_spacing: 11
+  max_spacing: 86
+  max_error: 2.45
+  # Relative weights for the visible span, hash count, stripe count and residual fit.
+  quality_weights: [0.30, 0.25, 0.20, 0.25]
+  full_span: 15
+  full_marks: 24
+  full_stripes: 4
+  min_quality: 0.56
+  min_key_paint: 0.44
+  min_flow_paint: 0.35
+  full_paint: 0.65
+  min_anchor_agreement: 0.68
+  max_drift_yd: 0.7
+  blend_window_seconds: 0.32
+  blend_sigma_seconds: 0.18
+  flow_decay: 0.48
+  min_run_seconds: 0.25
+  max_flow_seconds: 0.55
+  min_flow_points: 12
+  flow_error: 1.8
+  flow_features: 270
+  max_flow_change: 0.12
+  # Initial alignment and LOS
+  alignment_seconds: 0.95
+  min_team: 4
+  line_tolerance: 1.6
+  max_line_gap: 3.7
+  min_direction_margin: 0.6
+  min_front_separation: 0.35
+  min_purity: 0.72
+  min_alignment_samples: 3
+  stable_line_yd: 0.65
+  min_consensus: 0.70
+  max_line_confidence: 0.84
+  min_foot_score: 0.25
+  paint_confirm_frames: 5
+  paint_confirm_spread_yd: 0.35
+
+ball:
+  weights: models/football.pt
+  # Motion-only search for small objects over open turf on unresolved sideline plays.
+  wide_flight:
+    max_height_fraction: 0.11
+    lag_s: 0.05
+    contrast: 5
+    turf_margin: 10
+    max_spread: 19
+    candidates: 12
+    min_samples: 12
+    min_duration_s: 0.40
+    min_coverage: 0.36
+    max_break_s: 0.19  # Evidence may resume after this short break. Drawing still uses gap_seconds.
+    min_speed: 4.0  # Stabilized player heights per second
+    max_speed: 18.0
+    tolerance: 0.085  # Fraction of the passer's height
+    launch_window_s: 0.24
+    support_window_s: 0.65
+    search_s: 1.4
+  fast_size: 1280
+  quality_size: 1280
+  candidate_score: 0.06
+  motion_size: 720
+  min_diameter: 0.004
+  max_diameter: 0.052
+  # Number of yards around the front and the duration of a sustained surge.
+  line_band_yd: 3.3
+  surge_seconds: 0.12
+  surge_speed_yd_s: 1.65
+  min_surge_players: 4
+  # Consensus in camera-compensated flight, with no extrapolation through a cut.
+  set_tolerance_yd: 0.75
+  set_score: 0.22
+  set_cluster_diameters: 0.6
+  # Supporting weak detections must recur low in the center's box.
+  set_min_samples: 8
+  set_min_seconds: 0.20
+  set_foot_fraction: 0.65
+  set_max_age_s: 0.38
+  # Maximum change in ball offset and reach, as fractions of carrier height.
+  launch_lead: 0.20  # Minimum distance advantage over the next plausible thrower
+  held_max_shift: 0.20
+  held_reach: 0.38
+  min_arc_score: 0.77
+  min_detector_support: 3
+  anchor_score: 0.20
+  catch_reach: 0.53
+  carry_limit_seconds: 2.2
+  min_flight_seconds: 0.17
+  min_flight_samples: 5
+  gap_seconds: 0.115
+  max_flight_seconds: 3.2
+  fit_tolerance: 0.85
+  min_travel_diameters: 5.0
+  # Possession and end-of-play evidence.
+  possession_gap: 0.48
+  handoff_radius_yd: 1.7
+  # Retrospective tackle association. The display can include the approach.
+  tackle_window_s: 1.35
+  tackle_highlight_s: 2.25
+  tackle_near_heights: 0.72
+  tackle_near_yd: 2.75
+  tackle_recent_s: 0.35
+  tackle_min_lead: 0.23
+  min_contact_seconds: 0.15
+  max_play_seconds: 12.0
+
+# Conservative measurement gates. Times in seconds and field distances in yards.
+metrics:
+  min_confidence: 0.28
+  min_team_confidence: 0.33
+  max_frame_gap_s: 0.105
+  velocity_half_window_s: 0.19
+  min_fit_span_s: 0.18
+  min_motion_s: 0.30
+  acceleration_baseline_s: 0.22
+  max_speed_yd_s: 12.5
+  max_acceleration_yd_s2: 13.0
+  max_fit_error_yd: 0.42
+  max_step_error_yd: 0.48
+  peak_support_s: 0.22
+  stationary_yd_s: 0.55
+  pressure_radius_yd: 2.0
+  sustain_s: 0.10
+  line_depth_yd: 2.1
+  line_half_width_yd: 5.3
+  engagement_yd: 1.9
+  beat_margin_yd: 0.65
+  win_window_s: 2.5
+  advance_window_s: 0.60
+  contact_yd: 1.15
+  escaped_yd: 2.6
+  miss_followup_s: 0.40
+  pursuit_s: 0.33
+  pursuit_radius_yd: 9.0
+  min_defenders: 3
+  lane_half_width_yd: 3.5
+  lane_lookahead_yd: 10.0
+  base_gain_yd: 3.0
+  blocker_credit_yd: 0.8
+  free_defender_cost_yd: 1.1
+  route_span_s: 0.36
+  min_route_s: 1.05
+  min_route_yd: 4.0
+  route_speed_yd_s: 2.2
+  route_break_deg: 25
+  route_cross_deg: 63
+  route_return_deg: 115
+  vertical_depth_yd: 8
+  short_break_yd: 6
+
+reads:
+  weights: models/yolo26s-pose.pt
+  size: 256
+  deep_back_yd: 5
+  line_tolerance_yd: 1.5
+  gap_difference_yd: 0.45
+  gap_offset_yd: 0.7
+  head_weight: 0.65
+  axis_min_ratio: 0.025
+  min_peer_score: 0.30
+  min_mapping_score: 0.25
+  pre_seconds: 1.0
+  freeze_seconds: 0.40
+  min_window: 0.20
+  grid_interval: 4
+  pose_hz: 8
+  qb_hz: 15
+  # Orientation alone can use a snap recipient or one clear backfield retreat.
+  qb_window_s: 4.0
+  qb_snap_s: 1.0
+  qb_retreat_start_s: 1.0
+  qb_retreat_end_s: 2.0
+  qb_retreat_yd: 1.0
+  qb_alignment_yd: 7.5
+  qb_lead_yd: 1.25
+  padding: 0.24
+  min_height: 32
+  min_iou: 0.35
+  joint_score: 0.45
+  min_pose_frames: 2
+  line_half_yd: 5.6
+  back_depth_yd: 3.2
+  max_depth_yd: 10.5
+  hands_down: 0.75
+  lean_ratio: 0.18
+  high_hips: 0.19
+  shotgun_yd: 3.5
+  side_offset_yd: 1.35
+  min_margin: 0.45
+  min_side_margin: 0.6
+  # Signed heuristic evidence. Positive favors pass. No calibrated probabilities.
+  weights_by_cue:
+    shotgun: 1.25
+    deep_back: -1.45
+    under_center: -0.55
+    hands_low: -0.80
+    hands_high: 0.65
+    leaning: -0.45
+    upright: 0.40
+    wide: 0.60
+    tight: -0.4
+  look_radius_yd: 2.0
+  max_angle_deg: 19
+  # Half-width of the middle sector. Facing is independent of target identification.
+  facing_middle_deg: 18
+  coverage_width_yd: 2.5
+  cushion_advantage_yd: 2
+  min_look_s: 0.22
+  max_pose_gap_s: 0.145
+  cone_half_deg: 9
+  cone_length_yd: 14
+  pocket_width_yd: 4.5
+  run_window_s: 0.6
+  max_turn_deg: 75
+  match_margin_deg: 6
+  min_receiver_yd: 3.0

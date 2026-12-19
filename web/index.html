@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#141516" />
+    <meta
+      name="description"
+      content="Explore two Cowboys–Seahawks plays frame by frame. See estimated releases, QB facing and grade evidence, or track people in a clip on your device. Built by Faiz Asim."
+    />
+    <meta property="og:title" content="Yardframe — Football film analysis by Faiz Asim" />
+    <meta
+      property="og:description"
+      content="Two throws, 72 frames and 40 frames. Inspect the tracking data behind the plays."
+    />
+    <meta property="og:image" content="https://yardframe-xi.vercel.app/poster.jpg" />
+    <meta property="og:url" content="https://yardframe-xi.vercel.app/" />
+    <meta
+      property="og:image:alt"
+      content="Yardframe tracking the Cowboys and Seahawks with a field map and a pre-snap read"
+    />
+    <title>Yardframe · Football film analysis</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/design.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="/mark.svg" alt="" />YARDFRAME</div>
+      <button id="library" aria-label="Film library">
+        <span id="name">Cowboys vs Seahawks</span><span class="chevron"></span>
+      </button>
+      <span class="credit">Built by Faiz Asim</span>
+      <button id="add">＋ Analyze clip</button>
+    </header>
+    <main>
+      <section id="watch" aria-label="Film viewer">
+        <div id="stage">
+          <video
+            id="video"
+            preload="metadata"
+            playsinline
+            poster="/poster.jpg"
+            src="/analysis.mp4#t=1.84"
+            aria-label="Analyzed game film"
+          ></video>
+          <canvas id="overlay" hidden></canvas>
+        </div>
+        <div id="transport">
+          <button id="play" aria-label="Play">
+            <svg viewBox="0 0 24 24"><path id="symbol" d="M5 2v20l16-10Z" /></svg>
+          </button>
+          <input
+            id="seek"
+            aria-label="Video position"
+            type="range"
+            min="0"
+            max="19.45"
+            step=".001"
+            value="1.84"
+          />
+          <span id="time">01.84 / 19.45</span>
+          <button id="sound" aria-label="Mute">
+            <svg viewBox="0 0 24 24">
+              <path d="M2 9h5l6-5v16l-6-5H2z" />
+              <path
+                id="waves"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                d="M16 8q4 4 0 8m3-11q7 7 0 14"
+              />
+            </svg>
+          </button>
+          <button id="expand" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24">
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                d="M2 9V3h7m6 0h7v6m0 6v6h-7M9 21H2v-6"
+              />
+            </svg>
+          </button>
+        </div>
+      </section>
+      <aside>
+        <section id="sample">
+          <div class="select">
+            <select id="shot" aria-label="Choose shot">
+              <option value="0">Shot 02　/　Wide</option>
+              <option value="1">Shot 03　/　Wide</option>
+            </select>
+          </div>
+          <div class="read">
+            <div class="label">Pre-snap estimate</div>
+            <h1 id="prediction">Pass right <span>→</span></h1>
+            <p id="reasons">Shotgun depth · Hands above turf</p>
+          </div>
+          <div class="facing">
+            <p>QB facing <strong id="direction">Middle</strong></p>
+            <label><input type="checkbox" id="freeze" /> Freeze QB view</label>
+          </div>
+          <div>
+            <div class="label">Player grades</div>
+            <div id="grades"></div>
+          </div>
+        </section>
+        <section id="personal" hidden>
+          <div class="select">Browser analysis</div>
+          <div class="read">
+            <div class="label">People on screen</div>
+            <h1 id="people">—</h1>
+            <p id="status" role="status"></p>
+          </div>
+          <label><input type="checkbox" id="showTracks" checked /> Show position markers</label>
+          <p>Estimates include officials and bystanders. Track numbers are temporary.</p>
+          <button id="back">← Return to demo</button>
+        </section>
+      </aside>
+      <div id="events" aria-label="Play timing"></div>
+      <div class="exports">
+        <button id="export" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              stroke="currentColor"
+              stroke-width="1.8"
+              d="M12 1v14m-6-6 6 6 6-6M3 14v7h18v-7"
+            /></svg
+          >Export<span class="chevron"></span>
+        </button>
+        <div id="downloads" hidden>
+          <a href="/analysis.mp4" download="Yardframe-Cowboys-Seahawks.mp4">Analyzed video</a>
+          <a href="/report.json" download="Yardframe-report.json">Report JSON</a>
+          <a href="/card.png" download="Yardframe-play-card.png">Play card PNG</a>
+          <button id="downloadLocal" hidden>Tracking data JSON</button>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <span id="hint">Estimated times from the snap. Select an event to jump to it.</span
+      ><button id="about">How it works</button
+      ><a href="/yardframe-source.zip" download>Source · AGPL-3.0</a>
+    </footer>
+    <dialog id="modal">
+      <button class="close" aria-label="Close">×</button>
+      <section id="choose">
+        <h2>Film library</h2>
+        <button class="row" id="demo">Cowboys vs Seahawks <span>2 plays</span></button>
+        <button class="row" id="recent" hidden></button>
+        <button class="row" id="new">＋ Analyze a clip</button>
+      </section>
+      <section id="upload">
+        <h2>Analyze a clip</h2>
+        <div class="modes">
+          <button id="fullMode" aria-pressed="true">Full analysis</button>
+          <button id="quickMode" aria-pressed="false">On-device preview</button>
+        </div>
+        <p id="fullDescription">
+          Drop a clip or a longer video. Pick one play to send to a temporary Vercel session for
+          full analysis.
+        </p>
+        <p id="quickDescription" hidden>
+          Track people locally at 5 fps for up to 30 seconds. Offers position markers and
+          coordinates only. Your clip stays in this tab.
+        </p>
+        <label for="file" class="drop">
+          <input id="file" type="file" accept="video/mp4,video/quicktime,.mov,.m4v" />
+          <span id="fileName">Drop a video here</span><span class="browse">Browse</span>
+        </label>
+        <div id="trimmer" hidden aria-label="Choose a play">
+          <div class="cutTop"><b>Choose a play</b><span id="sourceDuration"></span></div>
+          <video
+            id="excerpt"
+            controls
+            muted
+            playsinline
+            preload="auto"
+            aria-label="Selected clip preview"
+          ></video>
+          <div class="cutLine">
+            <button id="earlier" aria-label="Earlier start">−</button>
+            <input
+              id="clipStart"
+              aria-label="Clip start"
+              type="range"
+              min="0"
+              max="1"
+              step="1"
+              value="0"
+            />
+            <button id="later" aria-label="Later start">+</button>
+          </div>
+          <div class="cutTop">
+            <output id="clipRange" for="clipStart clipLength"></output>
+            <select id="clipLength" aria-label="Clip length">
+              <option value="5">5 sec</option>
+              <option value="8">8 sec</option>
+              <option value="12" selected>12 sec</option>
+              <option value="15">15 sec</option>
+              <option value="20">20 sec</option>
+            </select>
+          </div>
+        </div>
+        <p class="notice" role="status" aria-live="polite"></p>
+        <div id="consent">
+          <button id="submitFilm" disabled>Upload &amp; analyze</button>
+          <small>MP4 or MOV · Up to 1080p and 60 fps</small>
+          <p>
+            Choose up to 20 seconds and 64 MB per play. Only submit footage you have permission to
+            process. Keep this tab open during analysis.
+          </p>
+        </div>
+      </section>
+      <section id="processing" hidden>
+        <h2>Analyzing your film</h2>
+        <p id="fileLabel"></p>
+        <progress id="bar" max="1"></progress>
+        <div class="jobProgress">
+          <span id="stageLabel" role="status"></span><span id="elapsed"></span>
+        </div>
+        <p>
+          Keep this tab open. The bar shows progress for the current step. Your session ends after
+          the results arrive or after 25 minutes.
+        </p>
+        <button id="cancel">Cancel analysis</button>
+      </section>
+      <section id="info">
+        <h2>How Yardframe works</h2>
+        <p>
+          I built Yardframe to extract data from football film. The featured film and full uploads
+          run through a Python pipeline using YOLO, pose estimation and OpenCV. Each play starts
+          with its own set of tracks.
+        </p>
+        <p>
+          The first throw takes 72 frames from snap to release. The second takes 40. At 29.97 fps,
+          those estimates are 2.40 and 1.33 seconds. Timing, possession and QB direction can be
+          wrong. Helmet and shoulder direction cannot establish eye gaze.
+        </p>
+        <p>
+          Select a grade to see which measurements contributed. The weights are my own assumptions.
+          Estimates with limited evidence are labeled in the details.
+        </p>
+        <p>
+          Full analysis uses a separate, temporary Vercel session per clip. It keeps the original
+          video frames up to 60 fps. The on-device preview runs MediaPipe EfficientDet-Lite0 on your
+          device. Position markers and exported coordinates use the video frame as their reference.
+          Reload to clear local clips.
+        </p>
+        <p>
+          Built by Faiz Asim · Independent student project<br />Sample footage belongs to its
+          respective rights holders.
+        </p>
+        <a href="/licenses.txt">Software credits</a>
+      </section>
+    </dialog>
+    <script type="module" src="/review.js"></script>
+  </body>
+</html>
